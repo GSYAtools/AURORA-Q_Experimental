@@ -1788,11 +1788,11 @@ Puedes, pero ya no sería este experimento. El protocolo lo congela; cambiarlo e
 | Cinco solvers y runner | Implementado | `experiment_results.json` |
 | Metadatos de entorno | Implementado | `meta.environment` |
 | Verificación exacta y de penalización | Implementado | `ALL CHECKS PASSED` |
-| Sensibilidad de `tau` (0.95, 0.995) | **Pendiente** | — |
-| Perfil de impacto `role` | **Pendiente** (código existe, no se ejecuta) | — |
-| Pesos alternativos (`SENS1`, `SENS2`) | **Pendiente** (constantes existen) | — |
-| `p = 2` en n = 8/12/16 | **Pendiente** | — |
-| `K_LOW` / `K_HIGH` | **Pendiente** (tablas existen) | — |
+| Sensibilidad de `tau` (0.95, 0.995) | Ejecutado | `results/sensitivity_results.json` §13 |
+| Perfil de impacto `role` | Ejecutado | `results/sensitivity_results.json` §13 |
+| Pesos alternativos (`SENS1`, `SENS2`) | Ejecutado | `results/sensitivity_results.json` §13 |
+| `p = 2` en n = 8/12/16 | Ejecutado | `results/sensitivity_results.json` §13 |
+| `K_LOW` / `K_HIGH` | Ejecutado | `results/sensitivity_results.json` §13 |
 | `src/analysis/metrics.py` | **Pendiente** | — |
 | `scripts/analyze_results.py` | **Pendiente** | — |
 | `scripts/make_figures.py` | **Pendiente** (sólo queda Fig1) | — |
