@@ -5,7 +5,7 @@
 
 > **Procedencia y alcance.** Todos los valores de este informe proceden de la campaña primaria corregida almacenada en `experiment/results/experiment_results.json`, de la evidencia de implementación de `experiment/results/qaoa_probe.json`, del registro `experiment/results/run_2026-10-26.log` y de los ficheros procesados de `experiment/data/processed/`. Las salidas de ejecuciones anteriores están archivadas en `experiment/results/superseded_2026-10-26/` y no se utilizan aquí. `AURORA-Q.tex` no se ha modificado.
 
-Este documento no es la sección de resultados del artículo. Es un informe de análisis: muestra los resultados completos, los desglosa y explica por qué salen como salen. Incluye las 6 instancias, los 21 escenarios de riesgo, las 180 ejecuciones de recocido simulado (SA), las 60 ejecuciones de QAOA, las matrices `Q₀` completas, la matriz de solape `d_jk` completa y las comprobaciones de validez.
+Este documento no es la sección de resultados del artículo. Es un informe de análisis: muestra los resultados completos, los desglosa y explica por qué salen como salen. Incluye las 6 instancias, los 21 escenarios de riesgo, las 180 ejecuciones de recocido simulado (SA), las 60 ejecuciones de QAOA, las 51 ejecuciones de la campaña de sensibilidad, las matrices `Q₀` completas, la matriz de solape `d_jk` completa y las comprobaciones de validez.
 
 **Convenios de lectura.** Se usa el punto como separador decimal y la coma para miles, para coincidir con los artefactos de datos. La notación `6.38e-7` significa `6.38 × 10⁻⁷`. Los valores de `F₀` se dan con 6 decimales; los componentes `B`, `D` y `C`, con 6 decimales cuando se tabulan. Las diferencias pequeñas se expresan como `|ΔF₀|`, nunca solo como porcentaje.
 
@@ -25,6 +25,8 @@ Este documento no es la sección de resultados del artículo. Es un informe de a
 | 16 | 6 | 8008 | -0.223443 | 0.833628 | 1 | 0/30 | 0/10 | 0.051888 | 0.111480 | 0.011594 | 0.024909 |
 
 La lectura rápida es inequívoca: la referencia exacta es sólida; QAOA encuentra el óptimo con fiabilidad hasta `n = 12` y colapsa en `n = 14–16`; SA solo acierta en `n = 6` y, para `n ≥ 8`, se queda cerca en valor absoluto pero lejos en la identidad de la cartera; y el modelo retribuye la redundancia de controles, lo que condiciona tanto los óptimos como los empates.
+
+La campaña de sensibilidad pre-declarada (§13) añade un límite a esa lectura: la cartera óptima no cambia con `τ` ni con el perfil de impacto, pero sí con los pesos del objetivo, y `p = 2` no cierra la brecha en `n = 16`. La recomendación es, por tanto, robusta a cómo se mide el riesgo y frágil a cuánto se valoran cobertura, solape y carga.
 
 ### 0.2 Diez hallazgos
 
@@ -46,11 +48,11 @@ La lectura rápida es inequívoca: la referencia exacta es sólida; QAOA encuent
 
 **9. El coste lo domina la optimización, no el muestreo.** La campaña completa cuesta `0.0664 s` en exacto, `0.0853 s` en CP-SAT, `0.000423 s` en greedy, `32.343 s` en SA y `24.881 s` en QAOA. El coste por ejecución de QAOA crece `45.89×` de `n = 6` a `n = 16`; el de SA, `2.71×`. Entre el `96.5%` y el `99.4%` del tiempo de QAOA se va en optimización de parámetros y simulación del estado, no en el muestreo final.
 
-**10. La implementación de QAOA está validada, pero el alcance es limitado.** El probe verifica el mapeo QUBO→Ising con error máximo `1.42e-14`, la expectativa del ansatz contra fuerza bruta con diferencia `2.22e-15`, la coherencia de la penalización y el muestreo con Aer. También confirma que el coste por evaluación crece `42.6×` de `n = 8` a `n = 16`. Nada de esto es evidencia de ventaja cuántica: es simulación clásica ideal, `p = 1`, `1,024` disparos y como máximo `16` cúbits.
+**10. La implementación de QAOA está validada, pero el alcance es limitado.** El probe verifica el mapeo QUBO→Ising con error máximo `1.42e-14`, la expectativa del ansatz contra fuerza bruta con diferencia `2.22e-15`, la coherencia de la penalización y el muestreo con Aer. También confirma que el coste por evaluación crece `42.6×` de `n = 8` a `n = 16`. Nada de esto es evidencia de ventaja cuántica: es simulación clásica ideal, `p = 1`, `1,024` disparos y como máximo `16` cúbits. La campaña de sensibilidad (§13) no cambia esa conclusión: `p = 2` mejora `n = 12`, pero no cierra la brecha en `n = 16`.
 
 ### 0.3 La interpretación en una frase
 
-La referencia exacta permite afirmar qué cartera es óptima; QAOA `p = 1` la encuentra hasta `n = 12` porque muestrea mucho, no porque aprenda a concentrarse en ella; SA se queda cerca en valor pero cambia controles; y el modelo, al sumar coberturas idénticas, favorece carteras con redundancia que deben leerse con cautela.
+La referencia exacta permite afirmar qué cartera es óptima; QAOA `p = 1` la encuentra hasta `n = 12` porque muestrea mucho, no porque aprenda a concentrarse en ella; SA se queda cerca en valor pero cambia controles; el modelo, al sumar coberturas idénticas, favorece carteras con redundancia que deben leerse con cautela; y las sensibilidades pre-declaradas muestran que la decisión es robusta al umbral y al perfil de impacto, pero sensible a los pesos del objetivo.
 
 ---
 
@@ -167,6 +169,7 @@ La campaña contiene seis instancias anidadas y tres tipos de evidencia:
 | Referencia exacta | Enumeración exhaustiva, CP-SAT y greedy | 6 instancias |
 | SA | 30 semillas congeladas por instancia | 180 ejecuciones |
 | QAOA | 10 semillas congeladas por instancia | 60 ejecuciones |
+| Sensibilidad | 7 variantes × (12,16) + p=2 × (8,12,16) | 51 ejecuciones |
 | Probe QAOA | Mapeo, expectativa, Aer, penalización y coste | 1 informe |
 | Datos de entrada | 21 escenarios, 146 pares dispositivo–escenario, 38 dispositivos | 1 campaña |
 
@@ -804,9 +807,129 @@ El probe también comparó una implementación manual alternativa del circuito. 
 
 ---
 
-## 13. Interpretación global
+## 13. Sensibilidad pre-declarada
 
-### 13.1 Lo que la evidencia sostiene
+Esta sección recoge la campaña de sensibilidad pre-declarada en la §6.13 del manuscrito y anunciada en la §7.5. No cambia el protocolo congelado: usa los mismos datos, el mismo objetivo y las tres primeras semillas de QAOA (`260813–260815`). Solo cambia un factor del modelo —el umbral `τ`, el perfil de impacto, los pesos o la capacidad— o la profundidad del ansatz. Todas las cifras proceden de `experiment/results/sensitivity_results.json` y se generan con `experiment/scripts/render_resultados_section13.py`.
+
+### 13.1 Qué se ejecutó y cómo se valida
+
+| Bloque | Variantes | n | Semillas | Ejecuciones nuevas |
+|---|---|---|---|---|
+| Modelado | 7 | 12, 16 | `260813–260815` | 42 QAOA `p = 1`; 14 exactos, 14 greedy y 14 CP-SAT |
+| Profundidad | `p = 1` vs `p = 2` | 8, 12, 16 | `260813–260815` | 9 QAOA `p = 2` |
+
+Cada variante de modelado tiene su propio óptimo exacto, porque cambiar `τ`, el impacto, los pesos o `K` cambia el objetivo. El óptimo se calcula dos veces —enumeración exhaustiva de todas las carteras de cardinalidad fija y CP-SAT—, se conserva el conjunto completo de empates y se comprueba que el mínimo del QUBO penalizado es factible. Las 14 celdas coinciden: CP-SAT reproduce el valor exhaustivo y cae dentro del conjunto de empates, y el margen de penalización es positivo en todas.
+
+Antes de ejecutar nada nuevo, el pipeline se validó contra la campaña primaria corregida. El KRI de `τ = 0.99` se reproduce con `146` filas y una diferencia máxima de `1.11e-16`; los `21` escenarios se reproducen con una diferencia máxima de `9.71e-17` en `ρ`; y las seis matrices `Q₀` primarias coinciden exactamente (`0.0` de diferencia máxima). La validación es una puerta: si fallara, la campaña no se escribe. No falló. En total se añaden `51` ejecuciones de QAOA —`42` de modelado y `9` de profundidad—, además de los `9` registros `p = 1` que se reutilizan de la campaña primaria.
+
+### 13.2 Escenarios de riesgo bajo cada perfil
+
+La tabla siguiente compara los `21` escenarios en los cuatro perfiles. En todos ellos `ρ` suma `1`. El umbral `τ` actúa sobre la evidencia benigna y, por tanto, sobre `ρ`; el perfil por rol no cambia la evidencia, pero pondera el impacto por el activo afectado.
+
+| ID | Amenaza | Activo | ρ (τ = 0.95) | ρ (τ = 0.99) | ρ (τ = 0.995) | ρ (rol) |
+|---|---|---|---:|---:|---:|---:|
+| R1 | Brute force | core_infrastructure | 0.040127 | 0.036231 | 0.036058 | 0.045902 |
+| R2 | DDoS | core_infrastructure | 0.057785 | 0.060980 | 0.061473 | 0.077257 |
+| R3 | DDoS | industrial_sensors | 0.061224 | 0.065090 | 0.065784 | 0.061848 |
+| R4 | DDoS | cameras | 0.054338 | 0.057613 | 0.058197 | 0.054744 |
+| R5 | DDoS | smart_plug_groups | 0.055385 | 0.058533 | 0.059173 | 0.037078 |
+| R6 | DoS | core_infrastructure | 0.061611 | 0.064578 | 0.065196 | 0.081815 |
+| R7 | DoS | industrial_sensors | 0.063710 | 0.067586 | 0.068325 | 0.064219 |
+| R8 | DoS | cameras | 0.056643 | 0.059709 | 0.060000 | 0.056735 |
+| R9 | DoS | smart_plug_groups | 0.062634 | 0.064141 | 0.064678 | 0.040631 |
+| R10 | Malware | core_infrastructure | 0.049262 | 0.046022 | 0.045096 | 0.058306 |
+| R11 | Malware | industrial_sensors | 0.039883 | 0.040567 | 0.041010 | 0.038546 |
+| R12 | Malware | cameras | 0.036896 | 0.038004 | 0.037086 | 0.036112 |
+| R13 | MITM | core_infrastructure | 0.025439 | 0.020043 | 0.019373 | 0.025393 |
+| R14 | MITM | industrial_sensors | 0.007820 | 0.007168 | 0.007214 | 0.006811 |
+| R15 | MITM | cameras | 0.030461 | 0.027483 | 0.026489 | 0.026114 |
+| R16 | MITM | smart_plug_groups | 0.038088 | 0.027357 | 0.027656 | 0.017330 |
+| R17 | Reconnaissance | core_infrastructure | 0.056866 | 0.056873 | 0.055690 | 0.072054 |
+| R18 | Reconnaissance | industrial_sensors | 0.057747 | 0.060925 | 0.061486 | 0.057891 |
+| R19 | Reconnaissance | cameras | 0.057783 | 0.060014 | 0.059020 | 0.057025 |
+| R20 | Reconnaissance | smart_plug_groups | 0.028564 | 0.029265 | 0.029504 | 0.018538 |
+| R21 | Web | core_infrastructure | 0.057734 | 0.051819 | 0.051491 | 0.065651 |
+
+El rango de `ρ` es estrecho en los cuatro perfiles: `0.007820–0.063710` con `τ = 0.95`, `0.007168–0.067586` con `τ = 0.99`, `0.007214–0.068325` con `τ = 0.995` y `0.006811–0.081815` con perfil por rol. El mayor desplazamiento del perfil por rol es `R9` (DoS en `smart_plug_groups`): pasa de `0.064141` a `0.040631` (baja `0.023510`). El cambio es pequeño en términos absolutos, pero suficiente para alterar el orden relativo de algunos escenarios. Los resultados de la §13.3 muestran que ese cambio de orden no basta para cambiar la cartera óptima.
+
+### 13.3 Sensibilidad de modelado
+
+La tabla siguiente resume las siete variantes a `n = 12` y `n = 16`. `TCI*` y `F0*` son los valores exactos del óptimo de la variante; `Aciertos` cuenta las ejecuciones de QAOA que alcanzan ese óptimo sobre las tres semillas.
+
+| Variante | n | K | Empates | Cartera óptima | `TCI*` | `F0*` | Aciertos | `Gap_F` mediano |
+|---|---:|---:|---:|---|---:|---:|---:|---:|
+| τ = 0.95 | 12 | 5 | 2 | C2, C16, C4, C9, C3 | 0.657031 | -0.142758 | 0/3 | 0.035157 |
+| τ = 0.95 | 16 | 6 | 1 | C2, C16, C1, C4, C9, C3 | 0.823702 | -0.218388 | 0/3 | 0.098293 |
+| τ = 0.995 | 12 | 5 | 2 | C2, C16, C4, C9, C3 | 0.666246 | -0.147225 | 1/3 | 0.050942 |
+| τ = 0.995 | 16 | 6 | 1 | C2, C16, C1, C4, C9, C3 | 0.834592 | -0.223950 | 0/3 | 0.099330 |
+| Rol | 12 | 5 | 2 | C2, C16, C4, C9, C3 | 0.659012 | -0.141863 | 1/3 | 0.017961 |
+| Rol | 16 | 6 | 1 | C2, C16, C1, C4, C9, C3 | 0.825068 | -0.217368 | 0/3 | 0.094388 |
+| SENS1 | 12 | 5 | 1 | C2, C16, C1, C4, C3 | 0.767911 | -0.371982 | 2/3 | 0.000000 |
+| SENS1 | 16 | 6 | 1 | C2, C16, C1, C4, C9, C3 | 0.833628 | -0.451676 | 0/3 | 0.167213 |
+| SENS2 | 12 | 5 | 1 | C2, C16, C9, C3, C8 | 0.501674 | -0.035651 | 1/3 | 0.322459 |
+| SENS2 | 16 | 6 | 2 | C2, C16, C4, C9, C3, C8 | 0.669861 | -0.077178 | 0/3 | 0.306460 |
+| `K_low` | 12 | 3 | 2 | C16, C3, C8 | 0.267770 | -0.032450 | 1/3 | 0.020555 |
+| `K_low` | 16 | 4 | 1 | C2, C16, C3, C8 | 0.435957 | -0.084259 | 0/3 | 0.046820 |
+| `K_high` | 12 | 6 | 1 | C2, C16, C1, C4, C9, C3 | 0.833628 | -0.223443 | 2/3 | 0.000000 |
+| `K_high` | 16 | 8 | 1 | C2, C16, C1, C4, C9, C3, C5, C8 | 0.889810 | -0.331182 | 0/3 | 0.066779 |
+
+**Umbral e impacto: la recomendación no cambia.** Con `τ = 0.95`, `τ = 0.995` o perfil por rol, la cartera óptima es la misma que en la campaña primaria: `C2, C16, C4, C9, C3` en `n = 12` (empatada con la variante que usa `C1` en lugar de `C4`) y `C2, C16, C1, C4, C9, C3` en `n = 16`. El `TCI*` se mueve como máximo `0.99` puntos porcentuales y `F0*` como máximo `0.006075`. En este bloque QAOA acierta `2/18` veces, con un `Gap_F` mediano entre `0.017961` y `0.099330`. Con tres semillas, la lectura es descriptiva: no se puede afirmar que el umbral o el perfil sean irrelevantes en general, solo que no cambian esta decisión en esta instancia congelada.
+
+**Pesos: aquí sí cambia la cartera.** SENS1 `(0.75, 0.15, 0.10)` deja `n = 16` igual, pero en `n = 12` sustituye `C9` por `C1` y sube el `TCI` `10.25` puntos porcentuales. La cartera primaria cuesta `0.031374` bajo ese objetivo, así que ya no es óptima. SENS2 `(0.50, 0.25, 0.25)` cambia los dos tamaños: en `n = 12` quita el par `C1/C4` y añade `C8`, y el `TCI` cae `16.38` puntos; en `n = 16` añade `C8` y el `TCI` cae `16.38` puntos. La cartera primaria cuesta `0.025378` en `n = 12` y `0.012099` en `n = 16` bajo SENS2. La dirección es coherente con los pesos: dar más peso a la cobertura compra `C1`; dar más peso a la carga compra `C8`, que es el control de menor carga (`1`).
+
+**Capacidad: cambia la cardinalidad, no la comparación directa.** Con `K_low`, `n = 12` usa `K = 3` y elige `C16, C3, C8` (empatada con `C2, C3, C8`), con `TCI* = 0.267770`; `n = 16` usa `K = 4` y elige `C2, C16, C3, C8`, con `TCI* = 0.435957`. Con `K_high`, `n = 12` usa `K = 6` y reproduce la cartera primaria de `n = 16`, con `TCI* = 0.833628`; `n = 16` usa `K = 8` y añade `C5` y `C8`, con `TCI* = 0.889810`. El núcleo `C2/C16, C3` sobrevive en todas las capacidades; lo que cambia es cuántos controles de relleno entran. Comparar `ΔF0` entre capacidades distintas no tiene sentido, porque el número de controles es otro.
+
+**Los heurísticos no se ven afectados.** Greedy alcanza el óptimo exacto en `14/14` celdas. QAOA acierta `8/42`. Ninguna de estas variantes convierte el paisaje en un problema difícil para un heurístico simple; lo que cambia es qué cartera es óptima, no que el óptimo sea inalcanzable.
+
+### 13.4 Estabilidad de la cartera primaria
+
+La tabla siguiente traduce la comparación anterior a un solo número: cuánto cuesta, en `F0`, mantener la cartera primaria bajo cada variante. Un `0.000000` significa que la cartera primaria sigue siendo exactamente óptima; `n/a` indica que la capacidad cambia y la cartera primaria no es factible.
+
+| Variante | `ΔF0`, n = 12 | `ΔF0`, n = 16 |
+|---|---:|---:|
+| τ = 0.95 | 0.000000 | 0.000000 |
+| τ = 0.995 | 0.000000 | 0.000000 |
+| Rol | 0.000000 | 0.000000 |
+| SENS1 | 0.031374 | 0.000000 |
+| SENS2 | 0.025378 | 0.012099 |
+| `K_low` | n/a | n/a |
+| `K_high` | n/a | n/a |
+
+La conclusión es asimétrica. La cartera primaria es estable frente al umbral `τ` y frente al perfil de impacto: `ΔF0 = 0` en las seis celdas de `τ = 0.95`, `τ = 0.995` y perfil por rol. También es estable frente a SENS1 en `n = 16`. No lo es frente a los pesos en `n = 12` (`0.031374` con SENS1 y `0.025378` con SENS2) ni frente a SENS2 en `n = 16` (`0.012099`). En otras palabras: la recomendación aguanta cambios en cómo se mide el riesgo, pero no aguanta un cambio en cuánto se valora cobertura, solape y carga. Esa es la sensibilidad que el manuscrito debe declarar.
+
+### 13.5 Profundidad: `p = 1` frente a `p = 2`
+
+La comparación de profundidad es pareada: las tres semillas son las mismas en `p = 1` y en `p = 2`. Las filas `p = 1` no se vuelven a ejecutar; son el subconjunto de tres semillas de la campaña primaria. La tabla siguiente muestra el resumen.
+
+| n | K | p | Aciertos | `Gap_F` med. | Mejor | Peor | `TCI` med. | `P_ópt` | Prof. | `t_opt` (s) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 3 | 1 | 3/3 | 0.000000 | 0.000000 | 0.000000 | 0.329069 | 0.011719 | 42 | 0.046 |
+| 8 | 3 | 2 | 3/3 | 0.000000 | 0.000000 | 0.000000 | 0.329069 | 0.019531 | 68 | 0.231 |
+| 12 | 5 | 1 | 1/3 | 0.040860 | 0.000000 | 0.073629 | 0.651488 | 0.000000 | 66 | 0.157 |
+| 12 | 5 | 2 | 2/3 | 0.000000 | 0.000000 | 0.038783 | 0.665442 | 0.000977 | 104 | 0.668 |
+| 16 | 6 | 1 | 0/3 | 0.148239 | 0.073146 | 0.202284 | 0.663209 | 0.000000 | 90 | 1.146 |
+| 16 | 6 | 2 | 0/3 | 0.117148 | 0.112669 | 0.141795 | 0.677164 | 0.000000 | 140 | 8.947 |
+
+**`n = 8`: sin cambio en el resultado.** Los dos niveles aciertan `3/3`. `p = 2` duplica aproximadamente la masa factible mediana (`0.325195` a `0.523438`) y sube `P_ópt` de `0.011719` a `0.019531`, pero el circuito pasa de `42` a `68` capas y el tiempo mediano de optimización de `0.046` a `0.231 s` (`5.0×`).
+
+**`n = 12`: mejora clara pero no unánime.** Los aciertos pasan de `1/3` a `2/3` y el `Gap_F` mediano de `0.040860` a `0.000000`. La comparación pareada es mixta: la semilla `260813` empeora de `0` a `0.038783`, mientras `260814` y `260815` mejoran de `0.073629` y `0.040860` a `0`. El coste sube de `0.157` a `0.668 s` (`4.3×`).
+
+**`n = 16`: mejora el mediano, pero no el mejor caso.** Ninguno de los dos niveles acierta. El `Gap_F` mediano baja de `0.148239` a `0.117148`, con dos semillas que mejoran y una que empeora; pero el mejor `p = 2` (`0.112669`) es peor que el mejor `p = 1` (`0.073146`). El circuito pasa de `90` a `140` capas y el tiempo mediano de `1.146` a `8.947 s` (`7.8×`). Dos de las tres ejecuciones agotan las `100` evaluaciones, así que el presupuesto de COBYLA sí se convierte en una restricción activa a este tamaño.
+
+En conjunto, `p = 2` ayuda en `n = 12`, ayuda moderadamente en el mediano de `n = 16` y no cambia `n = 8`. No cierra la brecha en `n = 16` ni altera la comparación clásico-cuántica: el exacto sigue resolviendo la instancia en milisegundos. Tampoco conviene leer la mejora como una tendencia garantizada: son tres semillas y la comparación pareada tiene signos distintos.
+
+### 13.6 Lectura e implicaciones
+
+- **Robusto al umbral y al perfil de impacto.** `τ = 0.95`, `τ = 0.995` y el perfil por rol dejan la misma cartera y desplazan el `TCI*` menos de `1` punto porcentual. La decisión de tratamiento no es un artefacto de esos dos ajustes.
+- **Sensible a los pesos.** SENS1 y SENS2 cambian la cartera en al menos un tamaño. El manuscrito debe presentar los pesos como una elección de política, no como un detalle técnico neutro.
+- **La capacidad no es una sensibilidad de la misma cartera.** `K_low` y `K_high` cambian el número de controles; describen carteras distintas, no una versión perturbada de la misma.
+- **Más profundidad no es la solución.** `p = 2` mejora `n = 12`, pero en `n = 16` el mejor caso empeora y el coste se multiplica. La conclusión de la §7.4 no cambia.
+- **Todo es descriptivo.** Tres semillas por celda; no se aplican pruebas de significación. Los valores de `p = 1` en la §13.5 son el subconjunto de tres semillas de la campaña primaria, no una estimación independiente.
+- **La validación es la garantía.** La reproducción exacta de `τ = 0.99` y de las seis matrices `Q₀` primarias es lo que permite comparar los nuevos números con los de la §7.4 sin mezclar pipelines.
+
+## 14. Interpretación global
+
+### 14.1 Lo que la evidencia sostiene
 
 1. **La referencia exacta es fiable.** Dos métodos independientes coinciden, la penalización es factible y la cuantización no cambia carteras.
 2. **QAOA `p = 1` es eficaz hasta `n = 12` en este entorno.** Encuentra el óptimo con `10/10`, `10/10`, `7/10` y `6/10`. Pero lo hace por selección de la mejor de `1,024` muestras, no porque la distribución se concentre en el óptimo.
@@ -815,7 +938,7 @@ El probe también comparó una implementación manual alternativa del circuito. 
 5. **El paisaje es plano cerca del óptimo.** Las diferencias entre carteras near-óptimas son pequeñas en `F₀` pero grandes en qué control se implementa. `F₀` solo no basta para decidir.
 6. **El modelo tiene una tensión de redundancia.** La cobertura aditiva y los gemelos `C1/C2/C4/C16` hacen que el óptimo pueda incluir varios controles idénticos. Es una propiedad del modelo congelado, visible en los datos, no un fallo de los solvers.
 
-### 13.2 Lo que es específico de este paisaje
+### 14.2 Lo que es específico de este paisaje
 
 El éxito del greedy y la estructura de los óptimos no son universales. Dependen de que:
 
@@ -827,16 +950,16 @@ El éxito del greedy y la estructura de los óptimos no son universales. Depende
 
 Cambiar el orden de inclusión, los pesos o el perfil de impacto puede cambiar qué control es “de relleno”. Los resultados no son una propiedad abstracta de AURORA-Q; son una propiedad de esta instancia congelada.
 
-### 13.3 Lo que no se puede concluir
+### 14.3 Lo que no se puede concluir
 
 - **No hay ventaja cuántica.** Todo es simulación clásica de un circuito de `6–16` cúbits; el exacto es más rápido.
 - **No hay superioridad general de QAOA.** QAOA gana en `n = 6–12`, pero pierde en `n = 16` y no se probó `p = 2`, ruido ni hardware.
 - **No hay superioridad general de SA.** SA gana en `n = 16`, pero falla en `n = 6–12` y su schedule no se optimizó.
-- **No hay robustez a `τ`, impacto o pesos.** Las sensibilidades pre-declaradas no se ejecutaron; no se reportan valores.
+- **Robustez parcial a `τ`, impacto y pesos.** La campaña de sensibilidad (§13) demuestra que la cartera óptima es robusta a `τ = 0.95/0.995` y al perfil por rol, pero sensible a los pesos `(0.75,0.15,0.10)` y `(0.50,0.25,0.25)`. Las variaciones en capacidad (`K_low/K_high`) definen carteras distintas por cardinalidad.
 - **No hay causalidad.** `F₀` es una puntuación de decisión; no mide reducción de incidentes.
 - **No hay generalización más allá de `n = 16`.** El crecimiento exponencial del espacio factible no se estudió.
 
-### 13.4 Lectura práctica por capacidad
+### 14.4 Lectura práctica por capacidad
 
 Si se usa el modelo como herramienta de decisión, la cartera exacta por `K` es:
 
@@ -850,27 +973,27 @@ La advertencia es que `C1`, `C2`, `C4` y `C16` tienen la misma aplicabilidad en 
 
 ---
 
-## 14. Limitaciones y amenazas a la validez
+## 15. Limitaciones y amenazas a la validez
 
-### 14.1 Datos y modelo
+### 15.1 Datos y modelo
 
 - **Un solo conjunto de datos.** El benchmark procede de un testbed con `38` dispositivos y `21` escenarios no vacíos. No es una muestra de organizaciones reales.
-- **Un solo `τ` y un solo perfil de impacto.** `τ = 0.99` y perfil neutral. No se ejecutaron `τ = 0.95/0.995`, perfil por rol, pesos alternativos, `K_LOW/K_HIGH` ni `p = 2`. No se reportan valores para ellos.
+- **Un solo `τ` y un solo perfil de impacto.** `τ = 0.99` y perfil neutral eran los valores primarios. La campaña de sensibilidad (§13) cubre `τ = 0.95/0.995`, perfil por rol, pesos alternativos, `K_LOW/K_HIGH` y `p = 2` y no cambia esa afirmación en lo sustancial, sino que la matiza: la sensibilidad es real a los pesos, no al umbral o al perfil de impacto.
 - **KRI sensible a la definición.** Las componentes `S` y `D` casi no se activan en MITM; el peso bajo de MITM es un artefacto de las features, no una conclusión de riesgo.
 - **Cobertura aditiva.** `B` suma `b_j` sin descontar duplicados; `D` solo penaliza el solape con peso `0.25`. Los gemelos `C1/C2/C4/C16` y `C11/C12/C15` son el caso extremo.
 - **Carga lineal.** `C` es la media de `c_j`; no modela costes fijos, dependencias ni economías de escala.
 - **`TCI` no es reducción de riesgo.** Es una cuota de cobertura ponderada; no debe interpretarse como porcentaje de riesgo eliminado.
 
-### 14.2 Optimización
+### 15.2 Optimización
 
 - **Tamaño pequeño.** `n ≤ 16`, `2ⁿ ≤ 65,536`. No se estudia el escalado más allá.
 - **SA con schedule fijo.** `T₀ = 1`, `T_min = 1e-3`, `200` niveles, `10n` propuestas. No se optimizó; los resultados son de este schedule, no de SA en general.
-- **QAOA `p = 1`.** Un solo nivel; COBYLA; `1,024` disparos; `10` semillas. No se probó `p = 2`, ni optimizadores distintos, ni más disparos.
+- **QAOA `p = 1`.** Un solo nivel; COBYLA; `1,024` disparos; `10` semillas. La sensibilidad añade `p = 2` en las tres instancias con tres semillas (§13.5): ayuda en `n = 12`, pero no cierra la brecha en `n = 16`. No se han explorado otros optimizadores ni más disparos.
 - **Simulación ideal.** Aer con Statevector, sin ruido, sin transpilación, sin QPU. Los tiempos no son de hardware real.
 - **Selección de la mejor muestra.** QAOA devuelve la mejor de `1,024`, no la moda. Los aciertos no implican que la distribución esté concentrada.
 - **Presupuesto de COBYLA.** Nunca se agotaron las `100` iteraciones; el límite no es el presupuesto, pero no se exploró si más iteraciones habrían ayudado.
 
-### 14.3 Estadística
+### 15.3 Estadística
 
 - **Test sobre `Gap_F`.** No se testó `|ΔF₀|`, `TCI`, carga ni identidad de cartera. En `n = 6`, el gap es inestable.
 - **Tamaños desiguales.** `30` vs `10`; los empates son frecuentes.
@@ -878,7 +1001,7 @@ La advertencia es que `C1`, `C2`, `C4` y `C16` tienen la misma aplicabilidad en 
 - **Sin ajuste por variables adicionales.** No hay modelo mixto ni covariables; el diseño es de comparación directa por tamaño.
 - **Multiplicidad.** Holm corrige las seis comparaciones; no se hicieron otras.
 
-### 14.4 Validez externa
+### 15.4 Validez externa
 
 - **Un entorno.** Los tiempos son de un Apple arm64 con 10 núcleos y 16 GB; no se trasladan.
 - **Una versión de software.** Qiskit `2.5.1`, Aer `0.17.2`, NumPy `2.5.1`, pandas `3.0.5`, SciPy `1.18.0`, OR-Tools `9.15.6755`.
@@ -887,9 +1010,9 @@ La advertencia es que `C1`, `C2`, `C4` y `C16` tienen la misma aplicabilidad en 
 
 ---
 
-## 15. Reproducibilidad
+## 16. Reproducibilidad
 
-### 15.1 Comandos
+### 16.1 Comandos
 
 Desde `experiment/`:
 
@@ -901,36 +1024,47 @@ Desde `experiment/`:
 ~/.venvs/aurora-q/bin/python tests/test_control_order.py
 ```
 
+Para regenerar la sensibilidad:
+
+```
+~/.venvs/aurora-q/bin/python scripts/run_sensitivity.py
+~/.venvs/aurora-q/bin/python scripts/render_results_section75.py --apply ../../RESULTS.md
+~/.venvs/aurora-q/bin/python scripts/verify_results_section75.py
+~/.venvs/aurora-q/bin/python scripts/render_resultados_section13.py
+```
+
 `run_experiment.py` escribe `results/experiment_results.json` después de cada instancia; el fichero final contiene las seis. `verify_exact.py` comprueba la referencia exacta y la penalización. `qaoa_ansatz_probe.py` escribe `results/qaoa_probe.json`. `tests/test_control_order.py` comprueba el orden congelado y la alineación de `ρ`; se ejecutó y terminó con `control-order checks passed`.
 
-### 15.2 Artefactos y hashes
+### 16.2 Artefactos y hashes
 
 | Artefacto | SHA-256 | Bytes |
 |---|---:|---:|
 | `AURORA-Q.tex` | d5f866e80d315ed7ffb4d6caa85a92d4a02f0ca59eb765ed6e99a76f3c7f351a | 121,231 |
 | `experiment/results/experiment_results.json` | 8f25f3a62979ba207c2196a13550f35a385c27e6a8e3a2663089b6eb30b96d92 | 313,096 |
+| `experiment/results/sensitivity_results.json` | 4749743d737850f4b12ae65d1e0a0a6a6b198be3d429a776d766af7b6a5eb950 | 367,572 |
 | `experiment/results/qaoa_probe.json` | c482004ca2947cfa68b36f672555071451ffc622654d972448e17506c2f79717 | 3,335 |
 | `experiment/results/run_2026-10-26.log` | 38984e6ce41ba5791e3d816a92ccbbbd5f1f98bea8db15c8fd38d52731a119a9 | 3,266 |
+| `experiment/results/sensitivity_2026-10-26.log` | 2fe5bb1e8aeb7d0baaa9323b4303e7f9184721157240131e735eda626c394d3d | 6,002 |
 | `experiment/data/processed/risk_scenarios_tau99_neutral.csv` | 6e56c2c74573a10a85c2b636223f4622c7a8471c87385d5219f7e12ae6e824d9 | 2,023 |
 | `experiment/data/processed/kri_device_details_tau99.csv` | c48c04d748299e9caf5373e0facc8fa7c4a862f8c65cdddb567d2a842d6f6e70 | 16,644 |
 
 `AURORA-Q.tex` conserva el hash `d5f866e80d315ed7ffb4d6caa85a92d4a02f0ca59eb765ed6e99a76f3c7f351a`; no se ha modificado.
 
-### 15.3 Semillas y parámetros
+### 16.3 Semillas y parámetros
 
 - SA: `261813–261842` (30 semillas), `T₀ = 1`, `T_min = 1e-3`, `200` niveles, `10n` propuestas por nivel.
 - QAOA: `260813–260822` (10 semillas), `p = 1`, `1,024` disparos, COBYLA con máximo `100` iteraciones.
 - Instancias: prefijos de `C2, C16, C1, C4, C9, C13, C3, C7, C5, C10, C8, C14, C6, C12, C15, C11` con `K = 2, 3, 4, 5, 5, 6`.
 - Objetivo: pesos `(0.60, 0.25, 0.15)`, penalización `P = 2`, `Q₀` a 6 decimales.
 
-### 15.4 Dónde mirar cada cosa
+### 16.4 Dónde mirar cada cosa
 
-| Pregunta | Artefacto |
-|---|---|
 | Valores por ejecución de SA y QAOA | `experiment/results/experiment_results.json` |
-| Escenarios, KRIs y `ρ` | `experiment/data/processed/risk_scenarios_tau99_neutral.csv` |
-| Detalle por dispositivo | `experiment/data/processed/kri_device_details_tau99.csv` |
-| Traza de la campaña | `experiment/results/run_2026-10-26.log` |
+| Valores por ejecución de sensibilidad | `experiment/results/sensitivity_results.json` |
+| Escenarios primaria (τ = 0.99) | `experiment/data/processed/risk_scenarios_tau99_neutral.csv` |
+| Escenarios sensibilidad (τ = 0.95 / 0.995 / rol) | `experiment/data/processed/risk_scenarios_tau95_neutral.csv`, `experiment/data/processed/risk_scenarios_tau995_neutral.csv`, `experiment/data/processed/risk_scenarios_tau99_role.csv` |
+| KRI detalle | `experiment/data/processed/kri_device_details_tau99.csv`, `experiment/data/processed/kri_device_details_tau95.csv`, `experiment/data/processed/kri_device_details_tau995.csv` |
+| Traza primaria / sensibilidad | `experiment/results/run_2026-10-26.log`, `experiment/results/sensitivity_2026-10-26.log` |
 | Evidencia del probe | `experiment/results/qaoa_probe.json` |
 | Definiciones de `b`, `d`, `Q₀` | `experiment/src/optimization/qubo_builder.py` |
 | Orden congelado y matriz `A` | `experiment/src/optimization/mapping.py` |
@@ -1458,3 +1592,65 @@ Las columnas siguen el orden congelado de inclusión, no el orden numérico `C1,
 | Regresión de orden congelado | `control-order checks passed` |
 
 La diferencia máxima de objetivo entre la enumeración exhaustiva y CP-SAT es `2.78e-17`; el margen mínimo del mejor infactible frente al mejor factible es `1.956`. Todos los mínimos penalizados son factibles y coinciden con `F₀* − 2K²` dentro de `1.8e-15`. La diferencia máxima entre `F₀(Q₀)` y `F₀` en precisión completa es `8.36e-6` y no cambia ninguna cartera óptima.
+
+---
+
+## Apéndice H. Las 51 ejecuciones de sensibilidad
+
+Las `51` ejecuciones nuevas de la campaña: `42` de modelado (`7` variantes × `2` tamaños × `3` semillas) y `9` de profundidad (`3` tamaños × `3` semillas con `p = 2`). Las filas `p = 1` de la §13.5 no se repiten aquí: son las tres primeras semillas de la campaña primaria y ya aparecen en el apéndice D.
+
+| Bloque | Variante / n | Semilla | K | `Gap_F` | `TCI` | Evals. | Prof. | `t_opt` (s) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| modelado | τ = 0.95, n = 12 | 260813 | 5 | 0.035157 | 0.618236 | 27 | 66 | 0.164 |
+| modelado | τ = 0.95, n = 12 | 260814 | 5 | 0.071246 | 0.643517 | 24 | 66 | 0.113 |
+| modelado | τ = 0.95, n = 12 | 260815 | 5 | 0.015313 | 0.596055 | 22 | 66 | 0.104 |
+| modelado | τ = 0.95, n = 16 | 260813 | 6 | 0.073672 | 0.771837 | 23 | 90 | 1.082 |
+| modelado | τ = 0.95, n = 16 | 260814 | 6 | 0.098293 | 0.664248 | 22 | 90 | 1.036 |
+| modelado | τ = 0.95, n = 16 | 260815 | 6 | 0.112035 | 0.648410 | 22 | 90 | 1.032 |
+| modelado | τ = 0.995, n = 12 | 260813 | 5 | 0.000000 | 0.666246 | 27 | 66 | 0.128 |
+| modelado | τ = 0.995, n = 12 | 260814 | 5 | 0.073004 | 0.652987 | 24 | 66 | 0.113 |
+| modelado | τ = 0.995, n = 12 | 260815 | 5 | 0.050942 | 0.666246 | 39 | 66 | 0.187 |
+| modelado | τ = 0.995, n = 16 | 260813 | 6 | 0.072789 | 0.783047 | 23 | 90 | 1.101 |
+| modelado | τ = 0.995, n = 16 | 260814 | 6 | 0.099330 | 0.672683 | 23 | 90 | 1.081 |
+| modelado | τ = 0.995, n = 16 | 260815 | 6 | 0.114110 | 0.657384 | 21 | 90 | 0.989 |
+| modelado | Rol, n = 12 | 260813 | 5 | 0.000000 | 0.659012 | 28 | 66 | 0.131 |
+| modelado | Rol, n = 12 | 260814 | 5 | 0.080253 | 0.638766 | 24 | 66 | 0.114 |
+| modelado | Rol, n = 12 | 260815 | 5 | 0.017961 | 0.595485 | 21 | 66 | 0.098 |
+| modelado | Rol, n = 16 | 260813 | 6 | 0.075618 | 0.770716 | 22 | 90 | 1.031 |
+| modelado | Rol, n = 16 | 260814 | 6 | 0.094388 | 0.667219 | 23 | 90 | 1.087 |
+| modelado | Rol, n = 16 | 260815 | 6 | 0.359667 | 0.470487 | 28 | 90 | 1.321 |
+| modelado | SENS1, n = 12 | 260813 | 5 | 0.000000 | 0.767911 | 26 | 66 | 0.125 |
+| modelado | SENS1, n = 12 | 260814 | 5 | 0.000000 | 0.767911 | 30 | 66 | 0.144 |
+| modelado | SENS1, n = 12 | 260815 | 5 | 0.084343 | 0.665442 | 55 | 66 | 0.271 |
+| modelado | SENS1, n = 16 | 260813 | 6 | 0.067424 | 0.781755 | 21 | 90 | 0.986 |
+| modelado | SENS1, n = 16 | 260814 | 6 | 0.167213 | 0.671920 | 25 | 90 | 1.172 |
+| modelado | SENS1, n = 16 | 260815 | 6 | 0.184756 | 0.655906 | 25 | 90 | 1.199 |
+| modelado | SENS2, n = 12 | 260813 | 5 | 0.000000 | 0.501674 | 72 | 66 | 0.356 |
+| modelado | SENS2, n = 12 | 260814 | 5 | 0.535076 | 0.461375 | 23 | 66 | 0.110 |
+| modelado | SENS2, n = 12 | 260815 | 5 | 0.322459 | 0.504778 | 27 | 66 | 0.133 |
+| modelado | SENS2, n = 16 | 260813 | 6 | 0.351499 | 0.657965 | 24 | 90 | 1.138 |
+| modelado | SENS2, n = 16 | 260814 | 6 | 0.306460 | 0.508152 | 24 | 90 | 1.130 |
+| modelado | SENS2, n = 16 | 260815 | 6 | 0.096984 | 0.655906 | 21 | 90 | 0.996 |
+| modelado | `K_low`, n = 12 | 260813 | 3 | 0.000000 | 0.267770 | 38 | 66 | 0.190 |
+| modelado | `K_low`, n = 12 | 260814 | 3 | 0.020555 | 0.224368 | 37 | 66 | 0.185 |
+| modelado | `K_low`, n = 12 | 260815 | 3 | 0.020555 | 0.224368 | 27 | 66 | 0.140 |
+| modelado | `K_low`, n = 16 | 260813 | 4 | 0.030893 | 0.392554 | 37 | 90 | 1.732 |
+| modelado | `K_low`, n = 16 | 260814 | 4 | 0.222860 | 0.439060 | 22 | 90 | 1.038 |
+| modelado | `K_low`, n = 16 | 260815 | 4 | 0.046820 | 0.406508 | 23 | 90 | 1.078 |
+| modelado | `K_high`, n = 12 | 260813 | 6 | 0.000000 | 0.833628 | 30 | 66 | 0.143 |
+| modelado | `K_high`, n = 12 | 260814 | 6 | 0.037464 | 0.790226 | 50 | 66 | 0.265 |
+| modelado | `K_high`, n = 12 | 260815 | 6 | 0.000000 | 0.833628 | 35 | 66 | 0.179 |
+| modelado | `K_high`, n = 16 | 260813 | 8 | 0.065888 | 0.865671 | 25 | 90 | 1.178 |
+| modelado | `K_high`, n = 16 | 260814 | 8 | 0.078395 | 0.854994 | 22 | 90 | 1.036 |
+| modelado | `K_high`, n = 16 | 260815 | 8 | 0.066779 | 0.830570 | 49 | 90 | 2.271 |
+| profundidad | p = 2, n = 8 | 260813 | 3 | 0.000000 | 0.329069 | 100 | 68 | 0.239 |
+| profundidad | p = 2, n = 8 | 260814 | 3 | 0.000000 | 0.329069 | 51 | 68 | 0.119 |
+| profundidad | p = 2, n = 8 | 260815 | 3 | 0.000000 | 0.329069 | 100 | 68 | 0.231 |
+| profundidad | p = 2, n = 12 | 260813 | 5 | 0.038783 | 0.549019 | 68 | 104 | 0.668 |
+| profundidad | p = 2, n = 12 | 260814 | 5 | 0.000000 | 0.665442 | 100 | 104 | 0.961 |
+| profundidad | p = 2, n = 12 | 260815 | 5 | 0.000000 | 0.665442 | 53 | 104 | 0.493 |
+| profundidad | p = 2, n = 16 | 260813 | 6 | 0.141795 | 0.659010 | 100 | 140 | 9.014 |
+| profundidad | p = 2, n = 16 | 260814 | 6 | 0.112669 | 0.677164 | 100 | 140 | 8.947 |
+| profundidad | p = 2, n = 16 | 260815 | 6 | 0.117148 | 0.758784 | 61 | 140 | 5.481 |
+
+En todas las filas, `Gap_F` se mide contra el óptimo exacto de la variante correspondiente. `TCI` es el de la cartera devuelta por esa ejecución, no el del óptimo. `Evals.` es el número de evaluaciones de COBYLA y `Prof.` la profundidad del circuito. Los tiempos son de simulación ideal con Statevector y no se trasladan a hardware.

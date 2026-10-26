@@ -325,11 +325,13 @@ catálogo congelado de `src/utils/mappings.py`. El perfil de impacto es `neutral
 (todas las clases de activo con peso 1.0) en la ejecución primaria, y `rho` es
 `risk_raw` normalizado para sumar 1.
 
-La convención de nombres prevista para el análisis de sensibilidad es
-`risk_scenarios_tau{99,95,995}_{neutral,role}.csv`. **El compilador aún no está
-parametrizado desde la línea de comandos**; `run_risk_compiler.py` escribe solo
-la instancia primaria (`tau = 0.99`, `neutral`). Las ejecuciones de sensibilidad
-forman parte del trabajo pendiente de [§11](#11-limitaciones-conocidas).
+La convención de nombres para el análisis de sensibilidad es
+`risk_scenarios_tau{95,99,995}_{neutral,role}.csv`. Los ficheros ya existen
+en `data/processed/` para la campaña ejecutada: `tau95_neutral`, `tau995_neutral`,
+`tau99_role`. `run_risk_compiler.py` escribe la instancia primaria (`tau = 0.99`,
+`neutral`); la campaña de sensibilidad genera el resto con `scripts/run_sensitivity.py`.
+Los resultados de sensibilidad aparecen en `results/sensitivity_results.json` y
+en las secciones §13 (`experiment/RESULTADOS.md`) y §7.5 (`RESULTS.md`).
 
 ---
 
@@ -343,8 +345,8 @@ después de ver los resultados.
 | Umbral de riesgo | `tau = 0.99` | `run_risk_compiler.py`, artículo §6 |
 | Perfil de impacto | `neutral` (todo 1.0) | `run_risk_compiler.py` |
 | Pesos del objetivo | `(w1, w2, w3) = (0.60, 0.25, 0.15)` | `OBJ_WEIGHTS_MAIN` |
-| Pesos sensibilidad 1 | `(0.75, 0.15, 0.10)` (cobertura dominante) | `OBJ_WEIGHTS_SENS1` |
-| Pesos sensibilidad 2 | `(0.50, 0.25, 0.25)` (equilibrado) | `OBJ_WEIGHTS_SENS2` |
+| Pesos sensibilidad 1 | `(0.75, 0.15, 0.10)` (cobertura dominante) | `OBJ_WEIGHTS_SENS1` (ejecutados) |
+| Pesos sensibilidad 2 | `(0.50, 0.25, 0.25)` (equilibrado) | `OBJ_WEIGHTS_SENS2` (ejecutados) |
 | Penalización | `P = 2.0` | `PENALTY` |
 | Precisión de coeficientes | 6 decimales | `QUBO_PRECISION` |
 | Capacidades | `K_main = {6:2, 8:3, 10:4, 12:5, 14:5, 16:6}` | `K_MAIN` |
@@ -686,8 +688,9 @@ semilla).
 
 El runner cubre por ahora solo las seis instancias primarias. Las ejecuciones de
 sensibilidad (umbrales y perfiles de impacto, variantes de pesos, `p = 2`,
-`K_LOW`/`K_HIGH`) y los scripts de análisis y figuras aún no están
-implementados; véase [§11](#11-limitaciones-conocidas).
+`K_LOW`/`K_HIGH`) ejecutadas con `scripts/run_sensitivity.py`; resultados en
+`results/sensitivity_results.json`. Los scripts de análisis se centran en
+renderizar las secciones de resultados.
 
 ---
 
@@ -787,10 +790,7 @@ autoritativo `results/experiment_results.json` de la ejecución corregida.
 - **Memoria del vector de estado en n = 16.** El estado tiene 65.536 amplitudes,
   lo que es viable en la máquina de referencia pero marca el techo práctico de
   este enfoque.
-- **Sensibilidades pendientes.** `run_risk_compiler.py` aún no está
-  parametrizado para `tau en {0.95, 0.99, 0.995}` ni para el perfil de impacto
-  `role`; `p = 2`, las variantes de pesos y `K_LOW`/`K_HIGH` aún no se ejecutan.
-  La campaña primaria y sus figuras están completas; no deben inferirse
+- **Sensibilidades ejecutadas.** `run_sensitivity.py` ejecuta `tau ∈ {0.95, 0.99, 0.995}`, el perfil `role`, pesos `MAIN`/`SENS1`/`SENS2`, `K_LOW`/`MAIN`/`K_HIGH` y QAOA `p = 2`. Los resultados están en `results/sensitivity_results.json`, en `../RESULTS.md` §7.5 y en `RESULTADOS.md` §13. 796-  La campaña primaria y sus figuras están completas; no deben inferirse
   resultados de sensibilidad a partir del JSON primario.
 - **El fragmento de resultados del manuscrito está en la raíz del proyecto.**
   `../RESULTS.md` contiene el texto y las tablas corregidas de la Sección 7. La

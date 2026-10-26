@@ -14,7 +14,7 @@ No sustituye a `README.md` (la referencia normativa, en inglés) ni a `LEEME.md`
 
 - **Versión descrita:** estado del directorio a 26 de octubre de 2026.
 - **Resultados citados:** `results/experiment_results.json` y `results/qaoa_probe.json`, ambos de la ejecución corregida del 26 de octubre de 2026 (log en `results/run_2026-10-26.log`). La ejecución preliminar está en `results/superseded_2026-10-26/` y no se usa.
-- **Regla de lectura:** todo lo marcado como **pendiente** no está implementado, aunque aparezca en el manuscrito como trabajo futuro.
+- **Regla de lectura:** la campaña primaria está congelada y ejecutada; las sensibilidades pre-declaradas están ejecutadas en la §13 de `experiment/RESULTADOS.md`.
 
 ---
 
@@ -347,7 +347,7 @@ elif impact_profile == 'role':
     }
 ```
 
-El run principal usa `neutral`: todas las clases pesan igual. El perfil `role` existe en el código pero **no se ejecutó**; es una de las sensibilidades pendientes. La razón de tenerlo ya escrito es que el manuscrito lo menciona y así la sensibilidad es un cambio de argumento, no una reimplementación.
+El run principal usa `neutral`: todas las clases pesan igual. El perfil `role` se ejecuta en la campaña de sensibilidad (§13), con los escenarios en `experiment/data/processed/risk_scenarios_tau99_role.csv`. El umbral y los pesos también se varían en esa campaña.
 
 ### 3.5 Los 21 escenarios y sus pesos reales
 
@@ -400,7 +400,7 @@ Dos detalles que se agradecen al depurar:
 
 ### 3.7 Lo que este módulo no hace (todavía)
 
-- No acepta `tau` ni `impact_profile` por línea de comandos: el script fija `0.99` y `neutral`. La sensibilidad a `tau ∈ {0.95, 0.99, 0.995}` y al perfil `role` está **pendiente**.
+- No acepta `tau` ni `impact_profile` por línea de comandos: el script fija `0.99` y `neutral`. Las sensibilidades a `tau ∈ {0.95, 0.99, 0.995}`, al perfil `role`, a pesos alternativos, a `p = 2` y a `K_LOW/K_HIGH` se ejecutan con `experiment/scripts/run_sensitivity.py`.
 - No guarda metadatos del proceso (versión del CSV, fecha, contadores por escenario). El hash y la fecha quedan en `experiment_results.json`, no en los CSV procesados.
 - No valida que `rho` sume 1 más allá de la normalización; si un `risk_raw` fuese negativo (imposible con estos datos), la normalización sería incorrecta.
 
@@ -458,7 +458,7 @@ Esto convierte el benchmark en una **secuencia anidada**: cada tamaño contiene 
 | 14 | + C6, C12 | 4 | **5** | 7 |
 | 16 | + C15, C11 | 4 | **6** | 8 |
 
-Sólo `K_MAIN` se ejecuta en el run principal. `K_LOW` y `K_HIGH` están definidos para la sensibilidad de capacidad, **pendiente**. Nótese que `K_MAIN` crece de forma no monótona respecto a `n` (5 en n = 12 y n = 14; 6 en n = 16): es una decisión del protocolo, no un descuido.
+Sólo `K_MAIN` se ejecuta en el run principal. `K_LOW` y `K_HIGH` se ejecutan en la campaña de sensibilidad (§13), con los resultados en `experiment/results/sensitivity_results.json`. Nótese que `K_MAIN` crece de forma no monótona respecto a `n` (5 en n = 12 y n = 14; 6 en n = 16): es una decisión del protocolo, no un descuido.
 
 ### 4.4 Dos hechos que hay que ver en los datos
 
@@ -1097,7 +1097,7 @@ sequenceDiagram
 ### 8.9 Lo que el runner no hace
 
 - No ejecuta sensibilidades (`tau`, `role`, pesos alternativos, `p = 2`, `K_LOW/K_HIGH`).
-- No genera figuras ni tablas de análisis: eso vivirá en `analyze_results.py` y `make_figures.py`, **pendientes**.
+- No genera figuras ni tablas de análisis: las tablas del manuscrito se generan con `scripts/render_results_section75.py` (Inglés, §7.5) y las del informe español con `scripts/render_resultados_section13.py` (§13). Las figuras son un trabajo aparte.
 - No valida el esquema del JSON contra un JSON Schema formal.
 - No comprueba los hashes de los CSV; eso es responsabilidad de `check_env.py --hashes`.
 - No reanuda ejecuciones interrumpidas (§8.5).
@@ -1312,7 +1312,7 @@ Los cinco primeros comparten interfaz informal: `solve(Q, n, K, ...)` devuelve u
 | `QUBO_PRECISION` | 6 | (documental; el builder usa `precision=6`) |
 | `PENALTY` | 2.0 | qubo_builder |
 | `OBJ_WEIGHTS_MAIN` | (0.60, 0.25, 0.15) | runner, builder |
-| `OBJ_WEIGHTS_SENS1`, `OBJ_WEIGHTS_SENS2` | (0.75, 0.15, 0.10), (0.50, 0.25, 0.25) | **pendiente** |
+| `OBJ_WEIGHTS_SENS1`, `OBJ_WEIGHTS_SENS2` | (0.75, 0.15, 0.10), (0.50, 0.25, 0.25) | Ejecutados en §13 |
 | `QAOA_SEEDS` | 260813–260822 | runner |
 | `SA_SEEDS` | 261813–261842 | runner |
 | `NEAR_OPT_TOL` | 0.01 | runner, QAOA |
@@ -1337,7 +1337,7 @@ Scripts del primer intento, cuando la formulación era triangular y el QAOA era 
 
 ### 10.9 `data/`
 
-`data/raw/` contiene los dos `.tar.xz` originales y los dos CSV extraídos; `check_env.py --hashes` verifica los cuatro. `data/processed/` contiene exactamente dos ficheros, ambos con `tau99` en el nombre. No hay versionado por fecha ni por `tau`: si se ejecuta una sensibilidad, hay que decidir el nombre antes de escribir, o se sobrescribe el fichero primario.
+`data/raw/` contiene los dos `.tar.xz` originales y los dos CSV extraídos; `check_env.py --hashes` verifica los cuatro. `data/processed/` contiene los ficheros primarios con `tau99` y los generados por la campaña de sensibilidad (`tau95`, `tau995`, `tau99_role` y sus `kri_device_details_*`). Los resultados se separan en `results/experiment_results.json` (primario) y `results/sensitivity_results.json` (sensibilidades).
 
 ### 10.10 `requirements-frozen.txt` y el entorno
 
@@ -1373,7 +1373,7 @@ Esta sección es el “por qué” del código. Cada fila es una decisión que a
 | 14 | `venv` fuera de Google Drive | `.venv` dentro del proyecto | La sincronización de miles de ficheros es frágil | Ruta absoluta `~/.venvs/aurora-q` en todos los comandos |
 | 15 | Archivar en vez de borrar | Eliminar el primer intento | Trazabilidad de por qué se reescribió | `archive/` y `superseded_…/` permanecen |
 | 16 | Simulación sin ruido | Modelo de ruido o hardware | El protocolo no incluye ruido | No se puede hablar de rendimiento real |
-| 17 | Perfil `neutral` como primario | Perfil `role` por criticidad | Es el que fija el protocolo | La sensibilidad de impacto queda pendiente |
+| 17 | Perfil `neutral` como primario | Perfil `role` por criticidad | Es el que fija el protocolo | La sensibilidad de impacto se ejecuta en §13 |
 
 ### 11.1 Las tres decisiones que más consecuencias tienen
 
@@ -1389,7 +1389,7 @@ Esta sección es el “por qué” del código. Cada fila es una decisión que a
 |---|---|---|
 | `run_risk_compiler.py` sin argumentos | No se pueden lanzar sensibilidades de `tau`/`impact` | Fase 1 |
 | `int(tau*100)` colisiona para 0.995 | Nombre de fichero ambiguo (`tau99`) | Al parameterizar |
-| Sin reanudación del JSON | Un corte tardío obliga a repetir todo | Antes de la campaña de sensibilidad |
+| Sin reanudación del JSON primario | Un corte tardío obliga a repetir todo | Resuelto; `run_sensitivity.py` tiene `--resume` |
 | `get_normalized_m(n_controls=16)` fijo | Añadir un control exige tocar el builder | Si cambia el catálogo |
 | Sin `metrics.py` | Las métricas se recalculan en cada script | Fase 1 |
 | Sin análisis/figuras | Los números no se convierten en tablas del paper | Fase 3 |
@@ -1607,7 +1607,7 @@ risk_df.to_csv(PROCESSED_DIR / f"risk_scenarios_tau{tag}_{impact}.csv", index=Fa
 
 **Trampa:** `int(0.995 * 100) = 99`, que colisiona con `0.99`. Por eso el `tag` especial. En el runner, `TAU` y el nombre del fichero se construyen con `int(TAU * 100)`, así que también hay que ajustarlo allí.
 
-Después hay que decidir si el nuevo `tau` es una **sensibilidad** (no toca el run primario) o un **cambio de protocolo** (invalida todo). Casi siempre es lo primero.
+Después hay que decidir si el nuevo `tau` es una **sensibilidad** (no toca el run primario) o un **cambio de protocolo** (invalida todo). Es lo primero: todas las sensibilidades usan `results/sensitivity_results.json` y no modifican `results/experiment_results.json`.
 
 ### 13.4 Cambiar los pesos
 
@@ -1619,7 +1619,7 @@ OBJ_WEIGHTS_SENS1 = (0.75, 0.15, 0.10)
 OBJ_WEIGHTS_SENS2 = (0.50, 0.25, 0.25)
 ```
 
-`build_unpenalised_qubo(n, K, weights=...)` acepta el argumento, pero el runner siempre usa el de por defecto (`MAIN`). Para una sensibilidad hay que:
+`build_unpenalised_qubo(n, K, weights=...)` acepta el argumento, pero el runner primario siempre usa el de por defecto (`MAIN`). Para las sensibilidades se usa `run_sensitivity.py`, que construye un QUBO propio para cada variante.
 
 1. construir `Q0` con los pesos alternativos;
 2. reejecutar **todos** los solvers (los óptimos cambian);
@@ -1631,7 +1631,7 @@ No reutilices los `x` del run principal: un portafolio óptimo con unos pesos no
 
 `K_MAIN` está en `controls.py`. Cambiarlo cambia `Q0` (la carga se divide por `K`, el coeficiente de par también) y por tanto **cambia la función objetivo**, no sólo la restricción. Dos instancias con distinto `K` no son comparables directamente.
 
-Si lo que quieres es estudiar el efecto de la capacidad, usa `K_LOW`/`K_HIGH` como sensibilidad y reporta cada `K` por separado.
+Si lo que quieres es estudiar el efecto de la capacidad, usa `K_LOW`/`K_HIGH` como sensibilidad y reporta cada `K` por separado. La campaña de sensibilidad los ejecuta con sus propios óptimos exactos (ver §13).
 
 ### 13.6 Añadir un control
 
@@ -1684,10 +1684,10 @@ Checklist, en orden:
 
 | Tipo | Sitio | Regla |
 |---|---|---|
-| Métricas y agregaciones | `src/analysis/metrics.py` (pendiente) | Funciones puras, sin I/O |
-| Scripts de análisis | `scripts/analyze_results.py` (pendiente) | Leen el JSON, no recalculan el experimento |
+| Métricas y agregaciones | `src/analysis/metrics.py` | Funciones puras, sin I/O |
+| Scripts de análisis | `scripts/render_results_section75.py`, `scripts/render_resultados_section13.py` | Generan las secciones de resultados desde los JSON |
 | Figuras | `scripts/make_fig2_benchmark.py` (Fig2); `scripts/make_figures.py` (pendiente) | Sólo consumen tablas/JSON |
-| Sensibilidades | `scripts/run_sensitivity.py` (pendiente) | Escriben JSON propios, nunca el primario |
+| Sensibilidades | `scripts/run_sensitivity.py` | Escriben `results/sensitivity_results.json`, nunca el primario |
 | Experimentos ad-hoc | `archive/` | Nunca importados por el pipeline |
 
 La regla general: **el pipeline primario no se toca para analizar**. Si un análisis necesita reconstruir `Q0`, que lo haga desde `qubo_unpenalised` del JSON o desde el builder, pero que no altere `run_experiment.py`.
@@ -1709,7 +1709,7 @@ Porque el óptimo es `−0.000495`, casi cero, y el gap es relativo. La mediana 
 Porque en estas instancias congeladas la elección miope coincide con el óptimo global en todos los prefijos. No es una garantía teórica: un paisaje con intercambios necesarios podría romperlo. El resultado corregido es gap 0.0 en n = 6, 8, 10, 12, 14 y 16.
 
 **¿Por qué QAOA no encuentra el óptimo a n = 16?**
-Con `p = 1` la familia de estados es demasiado rica en simetrías y demasiado pobre en expresividad: la masa sobre el óptimo mediana es 0 y no se muestrea. La mejor semilla se queda a un 3.75 % (`Gap_F = 0.037464`). Aumentar `p` o los shots podría ayudar, pero es una sensibilidad **pendiente**, no un cambio permitido en el run primario.
+Con `p = 1` la familia de estados es demasiado rica en simetrías y demasiado pobre en expresividad: la masa sobre el óptimo mediana es 0 y no se muestrea. La mejor semilla se queda a un 3.75 % (`Gap_F = 0.037464`). La campaña de sensibilidad prueba `p = 2` en `n = 8,12,16`: sube los aciertos en `n = 12`, pero en `n = 16` el mejor caso empeora y el coste crece (`×7.8`); no cierra la brecha con el óptimo exacto.
 
 **¿Por qué la moda de QAOA no es el óptimo?**
 Porque “estado más probable” y “mejor estado” son preguntas distintas. En n = 6, semilla `260813`, la moda tiene un 18.0 % de masa y un gap de 85.85; el óptimo tiene un 7.7 %. Se guardan ambas y se reporta el gap de la mejor muestra.
@@ -1806,7 +1806,7 @@ Puedes, pero ya no sería este experimento. El protocolo lo congela; cambiarlo e
 Parametrizar `run_risk_compiler.py` (`--tau`, `--impact`, nombres sin colisión), crear `src/analysis/metrics.py` con agregaciones reutilizables y un esquema JSON canónico y reanudable.
 
 **Fase 2 — Campaña de sensibilidad.**
-`tau ∈ {0.95, 0.99, 0.995}`, perfiles `{neutral, role}`, pesos `{MAIN, SENS1, SENS2}`, `K ∈ {LOW, MAIN, HIGH}`, QAOA `p = 2` en n = 8/12/16 con las tres primeras semillas. Cada celda, un JSON propio.
+Ejecutada con `scripts/run_sensitivity.py`. Resultados en `results/sensitivity_results.json`, secciones en `../../RESULTS.md` (§7.5) y `experiment/RESULTADOS.md` (§13). Las secciones se regeneran con `scripts/render_results_section75.py` y `scripts/render_resultados_section13.py`. `tau ∈ {0.95, 0.99, 0.995}`, perfiles `{neutral, role}`, pesos `{MAIN, SENS1, SENS2}`, `K ∈ {LOW, MAIN, HIGH}`, QAOA `p = 2` en n = 8/12/16 con las tres primeras semillas. Cada campaña escribe su propio JSON, nunca el primario.
 
 **Fase 3 — Análisis.**
 `analyze_results.py`: tablas de óptimos, gaps por solver, tasas de acierto, masas, tiempos; intervalos por semilla; exportación a CSV/LaTeX.
