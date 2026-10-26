@@ -1,0 +1,44 @@
+
+=== n=6, K=2 ===
+EXACT   F0=-0.000495 TCI=0.175708 x=[0, 1, 0, 0, 0, 1]
+GREEDY  F0=-0.000495 gap=+0.000000
+SA      {'count': 30, 'median_gap': 104.22020180965565, 'best_gap': 0.0, 'worst_gap': 104.22020180965565, 'iqr_gap': 104.22020180965565}
+QAOA    feasible=10/10 median_gap=+0.000000 hit_rate=1.00
+  written /Users/eugenio/Library/CloudStorage/GoogleDrive-eugenioromerociudad@gmail.com/Otros ordenadores/Master Race PC/UCLM/GSyA/PAPERS/2026/JCRs/AURORA-Q/experiment/results/experiment_results.json
+
+=== n=8, K=3 ===
+EXACT   F0=-0.027873 TCI=0.329069 x=[0, 1, 0, 0, 1, 0, 1, 0]
+GREEDY  F0=-0.027873 gap=+0.000000
+SA      {'count': 30, 'median_gap': 0.46982743154774054, 'best_gap': 0.29752807375246554, 'worst_gap': 0.6421267893430155, 'iqr_gap': 0.34459871559054994}
+QAOA    feasible=10/10 median_gap=+0.000000 hit_rate=1.00
+  written /Users/eugenio/Library/CloudStorage/GoogleDrive-eugenioromerociudad@gmail.com/Otros ordenadores/Master Race PC/UCLM/GSyA/PAPERS/2026/JCRs/AURORA-Q/experiment/results/experiment_results.json
+
+=== n=10, K=4 ===
+EXACT   F0=-0.082049 TCI=0.497256 x=[1, 1, 0, 0, 1, 0, 1, 0, 0, 0]
+GREEDY  F0=-0.082049 gap=+0.000000
+SA      {'count': 30, 'median_gap': 0.08766712574086644, 'best_gap': 0.08766712574086644, 'worst_gap': 0.1577593876810473, 'iqr_gap': 0.07009226194018087}
+QAOA    feasible=10/10 median_gap=+0.000000 hit_rate=0.70
+  written /Users/eugenio/Library/CloudStorage/GoogleDrive-eugenioromerociudad@gmail.com/Otros ordenadores/Master Race PC/UCLM/GSyA/PAPERS/2026/JCRs/AURORA-Q/experiment/results/experiment_results.json
+
+=== n=12, K=5 ===
+EXACT   F0=-0.146817 TCI=0.665442 x=[1, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0]
+GREEDY  F0=-0.146817 gap=+0.000000
+SA      {'count': 30, 'median_gap': 0.036838377026932656, 'best_gap': 0.01632644720968065, 'worst_gap': 0.05735030684418466, 'iqr_gap': 0.041023859634504015}
+QAOA    feasible=10/10 median_gap=+0.000000 hit_rate=0.60
+  written /Users/eugenio/Library/CloudStorage/GoogleDrive-eugenioromerociudad@gmail.com/Otros ordenadores/Master Race PC/UCLM/GSyA/PAPERS/2026/JCRs/AURORA-Q/experiment/results/experiment_results.json
+
+=== n=14, K=5 ===
+EXACT   F0=-0.146817 TCI=0.665442 x=[1, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0]
+GREEDY  F0=-0.146817 gap=+0.000000
+SA      {'count': 30, 'median_gap': 0.01632644720968065, 'best_gap': 0.01632644720968065, 'worst_gap': 0.05735030684418466, 'iqr_gap': 0.041023859634504015}
+QAOA    feasible=10/10 median_gap=+0.039822 hit_rate=0.20
+  written /Users/eugenio/Library/CloudStorage/GoogleDrive-eugenioromerociudad@gmail.com/Otros ordenadores/Master Race PC/UCLM/GSyA/PAPERS/2026/JCRs/AURORA-Q/experiment/results/experiment_results.json
+
+=== n=16, K=6 ===
+EXACT   F0=-0.223443 TCI=0.833628 x=[1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+GREEDY  F0=-0.223443 gap=+0.000000
+SA      {'count': 30, 'median_gap': 0.051887953527065545, 'best_gap': 0.029255783354013024, 'worst_gap': 0.07508402590336183, 'iqr_gap': 0.02263217017305252}
+QAOA    feasible=10/10 median_gap=+0.111480 hit_rate=0.00
+  written /Users/eugenio/Library/CloudStorage/GoogleDrive-eugenioromerociudad@gmail.com/Otros ordenadores/Master Race PC/UCLM/GSyA/PAPERS/2026/JCRs/AURORA-Q/experiment/results/experiment_results.json
+
+Done. Results saved to results/experiment_results.json

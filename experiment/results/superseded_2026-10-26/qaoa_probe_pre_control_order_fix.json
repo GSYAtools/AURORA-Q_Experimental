@@ -1,0 +1,134 @@
+{
+  "checks": {
+    "n8": {
+      "objective_consistency": {
+        "max_abs_q0_minus_F0": 2.5184099737424193e-06,
+        "max_abs_penalised_minus_F0": 2.5184099747832533e-06
+      },
+      "mapping_max_error": 1.2434497875801753e-14,
+      "expectation_statevector": -3.207564282075327,
+      "expectation_bruteforce": -3.207564282075329,
+      "aer": {
+        "ok": true,
+        "unique": 169,
+        "seconds": 0.0016982555389404297
+      },
+      "penalty_consistency": {
+        "best_penalised": -18.013906999999996,
+        "best_feasible": -18.013906999999996,
+        "expected_from_q0": -18.013907,
+        "ok": true
+      }
+    },
+    "manual_vs_qubo": {
+      "manual_on_qubo": -2.174659283463887,
+      "manual_on_z": 19.44819015959731,
+      "ansatz_on_qubo": -4.704275874166004
+    },
+    "timing": {
+      "n8": {
+        "mean_seconds": 0.0012227296829223633,
+        "depth": 42
+      },
+      "n16": {
+        "mean_seconds": 0.052316141128540036,
+        "depth": 90
+      }
+    },
+    "n16_objective_consistency": {
+      "max_abs_q0_minus_F0": 5.968614079476797e-06,
+      "max_abs_penalised_minus_F0": 5.968614061657718e-06
+    }
+  },
+  "runs": {
+    "n8": {
+      "exact_F0_quantised": -0.013906999999999992,
+      "runs": [
+        {
+          "seed": 260813,
+          "feasible": true,
+          "F0": -0.013906999999999985,
+          "gap": 4.989497305966982e-16,
+          "x": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "n_evals": 44,
+          "t_opt": 0.06625175476074219,
+          "t_sample": 0.0012040138244628906,
+          "mass_feasible": 0.4912109375,
+          "mass_optimal": 0.0078125,
+          "mass_near_optimal": 0.0078125,
+          "final_objective": -16.54692957542335,
+          "params": [
+            2.8620553684758403,
+            6.348011821034429
+          ],
+          "circuit_depth": 42
+        },
+        {
+          "seed": 260814,
+          "feasible": true,
+          "F0": -0.013906999999999985,
+          "gap": 4.989497305966982e-16,
+          "x": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "n_evals": 82,
+          "t_opt": 0.12007498741149902,
+          "t_sample": 0.0012249946594238281,
+          "mass_feasible": 0.31640625,
+          "mass_optimal": 0.005859375,
+          "mass_near_optimal": 0.005859375,
+          "final_objective": -11.962612359879369,
+          "params": [
+            1.5372545757285647,
+            1.931277360962911
+          ],
+          "circuit_depth": 42
+        },
+        {
+          "seed": 260815,
+          "feasible": true,
+          "F0": -0.013906999999999985,
+          "gap": 4.989497305966982e-16,
+          "x": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "n_evals": 23,
+          "t_opt": 0.03384685516357422,
+          "t_sample": 0.001194000244140625,
+          "mass_feasible": 0.234375,
+          "mass_optimal": 0.0048828125,
+          "mass_near_optimal": 0.0048828125,
+          "final_objective": -11.898753869599158,
+          "params": [
+            1.5709450185170886,
+            5.464505148777328
+          ],
+          "circuit_depth": 42
+        }
+      ]
+    }
+  }
+}
