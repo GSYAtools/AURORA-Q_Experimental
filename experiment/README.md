@@ -221,7 +221,7 @@ experiment/
 │   ├── experiment_results.json   # Corrected primary output (authoritative)
 │   ├── qaoa_probe.json           # QAOA implementation evidence
 │   ├── run_2026-10-26.log        # Console log of the corrected campaign
-│   ├── plots/                    # Six independent LaTeX-ready PDFs (frozen results)
+│   ├── plots/                    # Eight LaTeX-ready PDFs (6 results + framework + Q0 graph)
 │   ├── superseded_2026-10-24/    # First run — traceability only, do not report
 │   └── superseded_2026-10-26/    # Pre-control-order-fix run — do not report
 │
@@ -637,11 +637,14 @@ From the `experiment/` directory:
 
 `make_results_plots.py` reads only `results/experiment_results.json` and
 `results/sensitivity_results.json` (printing their paths and SHA-256 hashes) and
-writes six independent, English-only, LaTeX-ready vector PDFs (~6.6 × 4.0 in,
-taller for the two-panel sensitivity figure) into `results/plots/`, with
-`pdf.fonttype = 42` and `bbox_inches = 'tight'`. It never runs a solver. QAOA
-plots are labelled as noiseless classical simulation (Qiskit Aer/statevector),
-not QPU. By default the figures are `--latex-clean` (no titles, subtitles or
+writes eight independent, English-only, LaTeX-ready vector PDFs into
+`results/plots/`, with `pdf.fonttype = 42` and `bbox_inches = 'tight'`: six
+comparative plots (~6.6 × 4.0 in, taller for the two-panel sensitivity figure),
+`07_auroraq_framework.pdf` (Section 3 pipeline overview) and
+`08_qubo_coupling_graph.pdf` (Section 6.2/6.4 classical $Q_0$ coupling graph
+for $n=16$, built strictly from the frozen unpenalised matrix, not a QPU
+embedding). It never runs a solver. QAOA plots are labelled as noiseless
+classical simulation (Qiskit Aer/statevector), not QPU. By default the figures are `--latex-clean` (no titles, subtitles or
 footers; those belong in the LaTeX `\caption`); use `--with-chrome` for the
 annotated review layout and `--format pdf,png` (or `--png-preview`) for extra
 300-dpi PNG previews.

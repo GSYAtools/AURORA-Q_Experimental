@@ -1,1 +1,2 @@
 *.csv
+/experiment/scripts/__pycache__

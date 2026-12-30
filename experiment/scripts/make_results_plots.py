@@ -2,9 +2,11 @@
 
 This generator never runs a solver. It reads only the frozen JSON outputs
 (results/experiment_results.json and results/sensitivity_results.json) in
-read-only mode and writes separate figures into results/plots/. By default it
-produces vector PDFs (pdf.fonttype = 42, bbox_inches = 'tight') in a clean
-LaTeX-ready layout; annotated chrome and PNG previews are optional.
+read-only mode and writes eight separate figures into results/plots/: six
+comparative results plots, the Section 3 framework overview (07), and the
+Section 6.2/6.4 classical Q0 coupling graph (08). By default it produces
+vector PDFs (pdf.fonttype = 42, bbox_inches = 'tight') in a clean LaTeX-ready
+layout; annotated chrome and PNG previews are optional.
 
 Usage
 -----
@@ -18,13 +20,16 @@ Usage
 import argparse
 import hashlib
 import json
+import math
 import statistics
+from itertools import combinations
 from pathlib import Path
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.patches import Circle, FancyArrowPatch  # noqa: E402
 from matplotlib.ticker import FuncFormatter, SymmetricalLogLocator  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -741,6 +746,227 @@ def fig_06_modelling_sensitivity(primary_path, sensitivity_path, out_dir):
     save(fig, out_dir / "06_modelling_sensitivity.pdf")
 
 
+# Frozen control order from src/optimization/controls.py (index j -> control ID).
+# Used only to label the 16 coordinates of Q0; all graph structure and weights
+# are read strictly from the frozen Q0 matrix in experiment_results.json.
+CONTROL_ORDER = [
+    "C2", "C16", "C1", "C4", "C9", "C13", "C3", "C7",
+    "C5", "C10", "C8", "C14", "C6", "C12", "C15", "C11",
+]
+
+
+def circular_cluster_order(sim):
+    """Deterministic average-linkage seriation of a symmetric similarity matrix."""
+    n = len(sim)
+    clusters = [frozenset([i]) for i in range(n)]
+    merges = {}
+    while len(clusters) > 1:
+        best_sim, best_pair = -1.0, None
+        for a, b in combinations(range(len(clusters)), 2):
+            score = sum(
+                sim[i][j] for i in clusters[a] for j in clusters[b]
+            ) / (len(clusters[a]) * len(clusters[b]))
+            if score > best_sim:
+                best_sim, best_pair = score, (a, b)
+        a, b = best_pair
+        merged = clusters[a] | clusters[b]
+        merges[merged] = (clusters[a], clusters[b])
+        clusters = [
+            c for k, c in enumerate(clusters) if k not in best_pair
+        ] + [merged]
+
+    order = []
+
+    def flatten(cluster):
+        if len(cluster) == 1:
+            order.append(next(iter(cluster)))
+            return
+        left, right = merges[cluster]
+        flatten(left)
+        flatten(right)
+
+    flatten(clusters[0])
+    return order
+
+
+def fig_08_coupling_graph(recs, primary_path, sensitivity_path, out_dir):
+    """Circular coupling graph built strictly from frozen Q0 (n = 16)."""
+    rec16 = next(r for r in recs if int(r["n"]) == 16)
+    q0 = [[float(v) for v in row] for row in rec16["qubo_unpenalised"]]
+    n = len(q0)
+    if n != 16 or any(len(row) != n for row in q0):
+        raise RuntimeError("expected a 16 x 16 Q0 matrix")
+    if not all(abs(q0[i][j] - q0[j][i]) < 1e-12 for i in range(n) for j in range(n)):
+        raise RuntimeError("Q0 in the frozen JSON is not symmetric")
+    weights = [(q0[i][j], i, j) for i in range(n) for j in range(i + 1, n)]
+    w_max = max(w for w, _, _ in weights)
+    if w_max <= 0:
+        raise RuntimeError("Q0 has no positive off-diagonal couplings")
+
+    # Full-overlap components (d_jk = 1), read from the strongest Q0 couplings.
+    twin_edges = [(i, j) for w, i, j in weights if w > 0.999 * w_max]
+    adjacency = {i: set() for i in range(n)}
+    for i, j in twin_edges:
+        adjacency[i].add(j)
+        adjacency[j].add(i)
+    groups, seen = [], set()
+    for i in range(n):
+        if i in seen or not adjacency[i]:
+            continue
+        stack, comp = [i], set()
+        while stack:
+            v = stack.pop()
+            if v in comp:
+                continue
+            comp.add(v)
+            stack.extend(adjacency[v] - comp)
+        seen |= comp
+        groups.append(sorted(comp))
+    groups.sort(key=lambda g: -len(g))
+
+    optimum = {i for i, bit in enumerate(rec16["exact"]["x"]) if int(bit) == 1}
+    optimum_ids = {CONTROL_ORDER[i] for i in optimum}
+    if optimum_ids != {"C2", "C16", "C1", "C4", "C9", "C3"}:
+        raise RuntimeError("frozen n = 16 optimum does not match the expected control IDs")
+
+    sim = [[0.0 if i == j else q0[i][j] for j in range(n)] for i in range(n)]
+    order = circular_cluster_order(sim)
+    pos = {}
+    for k, idx in enumerate(order):
+        theta = math.pi / 2 - 2 * math.pi * k / n
+        pos[idx] = (math.cos(theta), math.sin(theta))
+    group_pos = {idx: g_idx for g_idx, group in enumerate(groups) for idx in group}
+
+    # Only node IDs and the two twin-group callouts live inside the graphic.
+    # Exact edge values, colour/width encoding, provenance and the classical
+    # problem disclaimer belong in the LaTeX \caption, not in the PDF.
+    fig = plt.figure(figsize=(7.0, 6.6))
+    ax = fig.add_axes([0.02, 0.02, 0.96, 0.96])
+    ax.set_aspect("equal")
+    ax.set_xlim(-1.66, 1.66)
+    ax.set_ylim(-1.52, 1.52)
+    ax.axis("off")
+
+    # Coupling edges: width and colour both encode the frozen Q0 off-diagonal.
+    cold = (0.68, 0.76, 0.81)
+    warm = (0.72, 0.47, 0.12)
+    for w, i, j in sorted(weights, key=lambda t: t[0]):
+        if w <= 0:
+            continue
+        t = w / w_max
+        rgb = tuple(c + (wc - c) * (t ** 1.2) for c, wc in zip(cold, warm))
+        lw = 0.28 + 4.6 * (t ** 1.4)
+        x1, y1 = pos[i]
+        x2, y2 = pos[j]
+        ax.plot(
+            [x1, x2], [y1, y2], color=rgb,
+            linewidth=lw, alpha=0.25 + 0.65 * t,
+            solid_capstyle="round", zorder=1 + int(t * 2),
+        )
+
+    # Nodes: filled = optimal portfolio; amber halo = full-overlap twin group.
+    for i in range(n):
+        x, y = pos[i]
+        if i in group_pos:
+            ax.add_patch(Circle((x, y), 0.098, facecolor="none",
+                                edgecolor="#B7791F", linewidth=1.6, zorder=5))
+        is_opt = i in optimum
+        ax.add_patch(Circle(
+            (x, y), 0.072,
+            facecolor="#2A6F7F" if is_opt else "white",
+            edgecolor="#2A6F7F", linewidth=1.2, zorder=6,
+        ))
+        theta = math.atan2(y, x)
+        lx, ly = 1.16 * math.cos(theta), 1.16 * math.sin(theta)
+        ha = "left" if math.cos(theta) > 0.25 else ("right" if math.cos(theta) < -0.25 else "center")
+        va = "bottom" if math.sin(theta) > 0.25 else ("top" if math.sin(theta) < -0.25 else "center")
+        ax.text(
+            lx, ly, CONTROL_ORDER[i],
+            ha=ha, va=va, fontsize=8.3 if is_opt else 7.8,
+            fontweight="bold" if is_opt else "normal",
+            color="#1E4F5C" if is_opt else TEXT, zorder=7,
+        )
+
+    # Two self-contained callouts placed in the open corners adjacent to their
+    # haloed arcs: group 0 in the upper left, group 1 in the lower right.
+    group_specs = [
+        (groups[0], (-1.62, 1.46), "left", "top"),
+        (groups[1], (1.62, -1.46), "right", "bottom"),
+    ]
+    for group, (tx, ty), ha, va in group_specs:
+        members = " / ".join(CONTROL_ORDER[i] for i in group)
+        ax.text(
+            tx, ty, "Full-overlap twins ($d_{jk}=1$)\n" + members,
+            ha=ha, va=va, fontsize=7.4, color="#8A5A12",
+            linespacing=1.3,
+            bbox=dict(boxstyle="round,pad=0.25", facecolor="#FFFBF2",
+                      edgecolor="#E2C790", linewidth=0.7),
+            zorder=8,
+        )
+    save(fig, out_dir / "08_qubo_coupling_graph.pdf")
+
+
+def fig_07_framework(recs, primary_path, sensitivity_path, out_dir):
+    """Restrained technical flowchart of the AURORA-Q pipeline (Section 3)."""
+    accent = "#2A6F7F"
+    rule = "#B8C2CC"
+    fig = plt.figure(figsize=(7.0, 5.0))
+    ax = fig.add_axes([0.02, 0.02, 0.96, 0.96])
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 72)
+    ax.axis("off")
+    add_chrome(
+        fig,
+        "AURORA-Q framework: from 1 s telemetry to an audited security portfolio",
+        "Frozen methodological pipeline · QAOA p=1 evaluated by ideal classical simulation",
+        f"Source: {primary_path.name} (frozen results; read-only). No QPU was used.",
+    )
+
+    stages = [
+        (61.0, 70.0, "1", "DataSense 1 s evidence",
+         "Attack / benign windows · device-specific benign baseline"),
+        (47.0, 57.0, "2", "AURORA Risk Compiler",
+         "KRIs $V$, $S$, $D$ ($\\tau=0.99$), asset context, "
+         "21 risk scenarios $R_1$–$R_{21}$\n"
+         "Applicability matrix $A$ ($21\\times16$, row-normalised)"),
+        (33.0, 43.0, "3", "Quantised $Q_0$ & penalty $P$",
+         "Constant $PK^2$ omitted on export; see Eq. 15–16\n"
+         "Six nested QUBOs ($n = 6$–$16$)"),
+        (19.0, 29.0, "4", "Solvers",
+         "Exact enumeration / CP-SAT · greedy · simulated annealing (30 runs)\n"
+         "QAOA p=1 (classical Aer statevector simulation; no QPU)"),
+        (5.0, 15.0, "5", "Audited portfolio",
+         "$K$ selected controls; exact $F_0^*$ reference · TCI, TGI, mean burden"),
+    ]
+    for y0, y1, num, title, body in stages:
+        ax.plot([4.0, 96.0], [y1 - 0.4, y1 - 0.4],
+                color=rule, linewidth=0.6, zorder=1)
+        ax.text(5.0, y1 - 2.6, f"({num})", ha="left", va="center",
+                fontsize=8.6, fontweight="bold", color=accent, zorder=3)
+        ax.text(12.0, y1 - 2.6, title, ha="left", va="center",
+                fontsize=9.6, fontweight="bold", color=TEXT, zorder=3)
+        ax.text(12.0, y0 + 1.0, body, ha="left", va="bottom",
+                fontsize=8.0, color=MUTED, linespacing=1.3, zorder=3)
+
+    # Downward arrows along a left-hand spine, labelled with the passed artefact.
+    arrows = [
+        (60.6, 57.4, "1 s evidence"),
+        (46.6, 43.4, "KRIs, $R$, $A$"),
+        (32.6, 29.4, "$Q_0$, $P$, $K$"),
+        (18.6, 15.4, "$x^*$"),
+    ]
+    for y_start, y_end, label in arrows:
+        ax.add_patch(FancyArrowPatch(
+            (6.5, y_start), (6.5, y_end), arrowstyle="-|>",
+            mutation_scale=9, linewidth=1.0, color=accent,
+            shrinkA=0, shrinkB=0, zorder=2,
+        ))
+        ax.text(10.0, (y_start + y_end) / 2, label,
+                ha="left", va="center", fontsize=7.4,
+                color=MUTED, zorder=3)
+    save(fig, out_dir / "07_auroraq_framework.pdf")
+
+
 FIGURAS = {
     "01": ("relative_gap", fig_01_relative_gap, False),
     "02": ("absolute_delta_f0", fig_02_absolute_delta, False),
@@ -748,6 +974,8 @@ FIGURAS = {
     "04": ("runtime", fig_04_runtime, False),
     "05": ("qaoa_probability_mass", fig_05_probability_mass, False),
     "06": ("modelling_sensitivity", fig_06_modelling_sensitivity, True),
+    "07": ("auroraq_framework", fig_07_framework, False),
+    "08": ("qubo_coupling_graph", fig_08_coupling_graph, False),
 }
 
 
@@ -807,9 +1035,8 @@ def main(argv=None):
 
     print(f"Primary:     {args.primary}")
     print(f"SHA-256:     {sha256(args.primary)}")
-    if sensitivity is not None:
-        print(f"Sensitivity: {args.sensitivity}")
-        print(f"SHA-256:     {sha256(args.sensitivity)}")
+    print(f"Sensitivity: {args.sensitivity}")
+    print(f"SHA-256:     {sha256(args.sensitivity)}")
     print(f"Output dir:  {args.out_dir}")
     print(f"Mode:        {'latex-clean' if CLEAN else 'with-chrome'}")
     args.out_dir.mkdir(parents=True, exist_ok=True)

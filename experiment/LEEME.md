@@ -226,7 +226,7 @@ experiment/
 │   ├── experiment_results.json   # Salida primaria corregida (autoritativa)
 │   ├── qaoa_probe.json           # Evidencia de la implementación de QAOA
 │   ├── run_2026-10-26.log        # Log de consola de la campaña corregida
-│   ├── plots/                    # Seis PDF comparativos en inglés para LaTeX (resultados congelados)
+│   ├── plots/                    # Ocho PDF en inglés para LaTeX (6 resultados + marco + grafo Q0)
 │   ├── superseded_2026-10-24/    # Primera ejecución — solo trazabilidad, no reportar
 │   └── superseded_2026-10-26/    # Ejecución previa a la corrección — no reportar
 │
@@ -654,11 +654,14 @@ Desde el directorio `experiment/`:
 
 `make_results_plots.py` lee únicamente `results/experiment_results.json` y
 `results/sensitivity_results.json` (imprime rutas y hashes SHA-256) y escribe
-seis figuras independientes en inglés, listas para LaTeX, en `results/plots/`,
-como PDF vectorial (~6.6 × 4.0 in; más alto el panel de sensibilidad) con
-`pdf.fonttype = 42` y `bbox_inches = 'tight'`. No ejecuta ningún solver. Las
-figuras de QAOA se etiquetan como simulación clásica ideal (Qiskit
-Aer/statevector), no QPU. Por defecto usa `--latex-clean` (sin títulos ni
+ocho figuras independientes en inglés, listas para LaTeX, en `results/plots/`,
+como PDF vectorial (`pdf.fonttype = 42`, `bbox_inches = 'tight'`): seis
+comparativas (~6.6 × 4.0 in; más alto el panel de sensibilidad),
+`07_auroraq_framework.pdf` (esquema de la Sección 3) y
+`08_qubo_coupling_graph.pdf` (grafo clásico de acoplamiento de $Q_0$ para
+$n=16$, construido solo desde la matriz congelada, no un embedding QPU). No
+ejecuta ningún solver. Las figuras de QAOA se etiquetan como simulación clásica
+ideal (Qiskit Aer/statevector), no QPU. Por defecto usa `--latex-clean` (sin títulos ni
 pies: van en el `\caption` de LaTeX); `--with-chrome` añade el modo anotado y
 `--format pdf,png` (o `--png-preview`) añade PNG de revisión a ≥ 300 dpi.
 
