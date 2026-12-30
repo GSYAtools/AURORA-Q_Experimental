@@ -15,9 +15,12 @@ Output: results/experiment_results.json
 Usage
 -----
     ~/.venvs/aurora-q/bin/python scripts/run_experiment.py
+    ~/.venvs/aurora-q/bin/python scripts/run_experiment.py --plots
 """
 
+import argparse
 import json
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -76,7 +79,7 @@ def summarise(values):
     }
 
 
-def main():
+def main(plots=False):
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
     risk_path = PROCESSED_DIR / f"risk_scenarios_tau{int(TAU * 100)}_{IMPACT_PROFILE}.csv"
@@ -271,6 +274,20 @@ def main():
 
     print("\nDone. Results saved to results/experiment_results.json")
 
+    if plots:
+        generator = Path(__file__).resolve().parent / "make_results_plots.py"
+        print("\nGenerating figures from the frozen results (no solvers are rerun)...")
+        subprocess.run(
+            [sys.executable, str(generator), "--primary", str(out_path)],
+            check=True,
+        )
+
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--plots",
+        action="store_true",
+        help="call make_results_plots.py at the end (figures only; no solver is rerun)",
+    )
+    main(plots=parser.parse_args().plots)

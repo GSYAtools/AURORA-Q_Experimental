@@ -189,7 +189,8 @@ experiment/
 │   ├── run_experiment.py         # Main experiment (writes experiment_results.json)
 │   ├── verify_exact.py           # Exhaustive vs CP-SAT vs penalised minimum
 │   ├── qaoa_ansatz_probe.py      # QAOA mapping/expectation/Aer/timing evidence
-│   └── make_fig2_benchmark.py    # Generates ../Fig2_AURORAQ_Benchmark.pdf
+│   ├── make_fig2_benchmark.py    # Generates ../Fig2_AURORAQ_Benchmark.pdf
+│   └── make_results_plots.py     # Generates results/plots/*.pdf (LaTeX-ready) from frozen JSONs
 │
 ├── src/
 │   ├── optimization/
@@ -220,6 +221,7 @@ experiment/
 │   ├── experiment_results.json   # Corrected primary output (authoritative)
 │   ├── qaoa_probe.json           # QAOA implementation evidence
 │   ├── run_2026-10-26.log        # Console log of the corrected campaign
+│   ├── plots/                    # Six independent LaTeX-ready PDFs (frozen results)
 │   ├── superseded_2026-10-24/    # First run — traceability only, do not report
 │   └── superseded_2026-10-26/    # Pre-control-order-fix run — do not report
 │
@@ -623,12 +625,26 @@ From the `experiment/` directory:
 # 1. Regenerate the processed instances (only if the raw CSVs changed)
 ~/.venvs/aurora-q/bin/python scripts/run_risk_compiler.py
 
-# 2. Run the six benchmark sizes
+# 2. Run the six benchmark sizes (add --plots to generate the figures at the end)
 ~/.venvs/aurora-q/bin/python scripts/run_experiment.py
 
 # 3. Verify the exact references after any change to the objective
 ~/.venvs/aurora-q/bin/python scripts/verify_exact.py
+
+# 4. Generate the comparative figures independently from the frozen JSONs
+~/.venvs/aurora-q/bin/python scripts/make_results_plots.py
 ```
+
+`make_results_plots.py` reads only `results/experiment_results.json` and
+`results/sensitivity_results.json` (printing their paths and SHA-256 hashes) and
+writes six independent, English-only, LaTeX-ready vector PDFs (~6.6 × 4.0 in,
+taller for the two-panel sensitivity figure) into `results/plots/`, with
+`pdf.fonttype = 42` and `bbox_inches = 'tight'`. It never runs a solver. QAOA
+plots are labelled as noiseless classical simulation (Qiskit Aer/statevector),
+not QPU. By default the figures are `--latex-clean` (no titles, subtitles or
+footers; those belong in the LaTeX `\caption`); use `--with-chrome` for the
+annotated review layout and `--format pdf,png` (or `--png-preview`) for extra
+300-dpi PNG previews.
 
 Per-instance execution sequence.
 

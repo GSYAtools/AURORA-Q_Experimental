@@ -194,7 +194,8 @@ experiment/
 │   ├── run_experiment.py         # Experimento principal (escribe experiment_results.json)
 │   ├── verify_exact.py           # Exhaustivo vs CP-SAT vs mínimo penalizado
 │   ├── qaoa_ansatz_probe.py      # Evidencia de mapeo/expectativa/Aer/tiempos de QAOA
-│   └── make_fig2_benchmark.py    # Genera ../Fig2_AURORAQ_Benchmark.pdf
+│   ├── make_fig2_benchmark.py    # Genera ../Fig2_AURORAQ_Benchmark.pdf
+│   └── make_results_plots.py     # Genera results/plots/*.pdf listos para LaTeX desde los JSON congelados
 │
 ├── src/
 │   ├── optimization/
@@ -225,6 +226,7 @@ experiment/
 │   ├── experiment_results.json   # Salida primaria corregida (autoritativa)
 │   ├── qaoa_probe.json           # Evidencia de la implementación de QAOA
 │   ├── run_2026-10-26.log        # Log de consola de la campaña corregida
+│   ├── plots/                    # Seis PDF comparativos en inglés para LaTeX (resultados congelados)
 │   ├── superseded_2026-10-24/    # Primera ejecución — solo trazabilidad, no reportar
 │   └── superseded_2026-10-26/    # Ejecución previa a la corrección — no reportar
 │
@@ -640,12 +642,25 @@ Desde el directorio `experiment/`:
 # 1. Regenerar las instancias procesadas (solo si cambian los CSV crudos)
 ~/.venvs/aurora-q/bin/python scripts/run_risk_compiler.py
 
-# 2. Ejecutar las seis tallas del benchmark
+# 2. Ejecutar las seis tallas del benchmark (añadir --plots para generar las figuras al final)
 ~/.venvs/aurora-q/bin/python scripts/run_experiment.py
 
 # 3. Verificar las referencias exactas tras cualquier cambio en el objetivo
 ~/.venvs/aurora-q/bin/python scripts/verify_exact.py
+
+# 4. Generar las figuras comparativas de forma independiente desde los JSON congelados
+~/.venvs/aurora-q/bin/python scripts/make_results_plots.py
 ```
+
+`make_results_plots.py` lee únicamente `results/experiment_results.json` y
+`results/sensitivity_results.json` (imprime rutas y hashes SHA-256) y escribe
+seis figuras independientes en inglés, listas para LaTeX, en `results/plots/`,
+como PDF vectorial (~6.6 × 4.0 in; más alto el panel de sensibilidad) con
+`pdf.fonttype = 42` y `bbox_inches = 'tight'`. No ejecuta ningún solver. Las
+figuras de QAOA se etiquetan como simulación clásica ideal (Qiskit
+Aer/statevector), no QPU. Por defecto usa `--latex-clean` (sin títulos ni
+pies: van en el `\caption` de LaTeX); `--with-chrome` añade el modo anotado y
+`--format pdf,png` (o `--png-preview`) añade PNG de revisión a ≥ 300 dpi.
 
 Per-instance execution sequence.
 
